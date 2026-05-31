@@ -71,6 +71,8 @@ with st.sidebar:
     st.title("📄 ResuMax")
 
     st.divider()
+    st.page_link("pages/1_Gupy.py", label="🛠️ Montar para GUPY", icon="🛠️")
+    st.divider()
     st.caption("Powered by DeepSeek V4 Pro")
 
 

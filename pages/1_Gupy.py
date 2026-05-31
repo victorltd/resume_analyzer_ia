@@ -10,6 +10,9 @@ st.set_page_config(
     layout="wide",
 )
 
+with st.sidebar:
+    st.page_link("app.py", label="📄 Voltar para Análise ATS", icon="📄")
+
 MAX_FILE_SIZE_MB = 5
 MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024
 
