@@ -1,3 +1,4 @@
+import re
 import streamlit as st
 import plotly.graph_objects as go
 
@@ -191,11 +192,31 @@ def render_acoes(proximas_acoes: list):
 
     for acao in proximas_acoes:
         if isinstance(acao, str):
-            acao = {"prioridade": "Media", "acao": acao, "impacto": ""}
-        prioridade = acao.get("prioridade", "Media")
+            prioridade_map = {
+                "alta": "Alta", "média": "Media", "media": "Media",
+                "baixa": "Baixa",
+            }
+            prioridade = "Media"
+            texto_acao = acao
+            match = re.match(
+                r"^(alta|média|media|baixa)\s*:?\s*",
+                acao.strip(),
+                re.IGNORECASE,
+            )
+            if match:
+                key = match.group(1).lower()
+                prioridade = prioridade_map.get(key, "Media")
+                texto_acao = acao[match.end():].strip()
+            texto_impacto = ""
+        else:
+            prioridade = str(acao.get("prioridade", "Media"))
+            texto_acao = str(acao.get("acao", ""))
+            texto_impacto = str(acao.get("impacto", ""))
+
+        texto_acao = re.sub(r"<[^>]*>", "", texto_acao)
+        texto_impacto = re.sub(r"<[^>]*>", "", texto_impacto)
+
         cfg = prioridade_config.get(prioridade, prioridade_config["Media"])
-        texto_acao = acao.get("acao", "")
-        texto_impacto = acao.get("impacto", "")
 
         st.markdown(f"""
         <div style="
