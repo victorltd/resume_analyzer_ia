@@ -166,7 +166,7 @@ with st.sidebar:
                     st.rerun()
 
     st.divider()
-    st.caption("Powered by DeepSeek V3")
+    st.caption("Powered by DeepSeek V4 Pro")
 
 
 def handle_file_upload(uploaded_file):

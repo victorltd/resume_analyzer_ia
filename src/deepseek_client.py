@@ -13,6 +13,8 @@ def _get_client() -> OpenAI:
     return OpenAI(
         api_key=os.getenv("DEEPSEEK_API_KEY"),
         base_url="https://api.deepseek.com",
+        timeout=180.0,
+        max_retries=1,
     )
 
 
@@ -29,7 +31,15 @@ def _call_llm(system_prompt: str, user_message: str) -> dict:
         response_format={"type": "json_object"},
     )
     raw = response.choices[0].message.content
-    return json.loads(raw)
+    try:
+        return json.loads(raw)
+    except json.JSONDecodeError:
+        preview = raw[:500] if raw else "(vazio)"
+        raise ValueError(
+            f"Modelo retornou JSON invalido. "
+            f"Resposta truncada ou malformada. "
+            f"Preview: {preview}"
+        )
 
 
 def analyze_resume(resume_text: str, job_description: str) -> dict:
