@@ -18,9 +18,13 @@ def _get_client() -> OpenAI:
     )
 
 
-def _call_llm(system_prompt: str, user_message: str) -> dict:
+def call_llm(
+    system_prompt: str,
+    user_message: str,
+    response_format: str = "json_object",
+):
     client = _get_client()
-    response = client.chat.completions.create(
+    kwargs = dict(
         model="deepseek-v4-pro",
         messages=[
             {"role": "system", "content": system_prompt},
@@ -28,18 +32,23 @@ def _call_llm(system_prompt: str, user_message: str) -> dict:
         ],
         temperature=0,
         seed=ANALYSIS_SEED,
-        response_format={"type": "json_object"},
     )
+    if response_format == "json_object":
+        kwargs["response_format"] = {"type": "json_object"}
+
+    response = client.chat.completions.create(**kwargs)
     raw = response.choices[0].message.content
-    try:
-        return json.loads(raw)
-    except json.JSONDecodeError:
-        preview = raw[:500] if raw else "(vazio)"
-        raise ValueError(
-            f"Modelo retornou JSON invalido. "
-            f"Resposta truncada ou malformada. "
-            f"Preview: {preview}"
-        )
+    if response_format == "json_object":
+        try:
+            return json.loads(raw)
+        except json.JSONDecodeError:
+            preview = raw[:500] if raw else "(vazio)"
+            raise ValueError(
+                f"Modelo retornou JSON invalido. "
+                f"Resposta truncada ou malformada. "
+                f"Preview: {preview}"
+            )
+    return raw
 
 
 def analyze_resume(resume_text: str, job_description: str) -> dict:
@@ -52,7 +61,7 @@ Descricao da Vaga:
 ---
 {job_description}
 ---"""
-    return _call_llm(SYSTEM_PROMPT, user_message)
+    return call_llm(SYSTEM_PROMPT, user_message)
 
 
 def analyze_resume_only(resume_text: str) -> dict:
@@ -60,4 +69,4 @@ def analyze_resume_only(resume_text: str) -> dict:
 ---
 {resume_text}
 ---"""
-    return _call_llm(SYSTEM_PROMPT_CV_ONLY, user_message)
+    return call_llm(SYSTEM_PROMPT_CV_ONLY, user_message)
