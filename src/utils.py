@@ -190,8 +190,12 @@ def render_acoes(proximas_acoes: list):
     }
 
     for acao in proximas_acoes:
+        if isinstance(acao, str):
+            acao = {"prioridade": "Media", "acao": acao, "impacto": ""}
         prioridade = acao.get("prioridade", "Media")
         cfg = prioridade_config.get(prioridade, prioridade_config["Media"])
+        texto_acao = acao.get("acao", "")
+        texto_impacto = acao.get("impacto", "")
 
         st.markdown(f"""
         <div style="
@@ -212,10 +216,10 @@ def render_acoes(proximas_acoes: list):
                 </span>
             </div>
             <div style="font-size: 14px; color: #e2e8f0; margin-bottom: 4px;">
-                {acao.get('acao', '')}
+                {texto_acao}
             </div>
             <div style="font-size: 12px; color: #94a3b8;">
-                {acao.get('impacto', '')}
+                {texto_impacto}
             </div>
         </div>
         """, unsafe_allow_html=True)
