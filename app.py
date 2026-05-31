@@ -4,14 +4,8 @@ from src.parser import extract_text
 from src.deepseek_client import analyze_resume, analyze_resume_only
 from src.supabase_client import (
     get_or_create_device_id,
-    get_quota,
-    has_quota,
-    remaining_analyses,
-    increment_quota,
     add_quota,
     save_analysis,
-    get_history,
-    get_analysis_by_id,
 )
 from src.payment import create_pix_payment, check_payment_status, PRICING_PLANS
 from src.utils import (
@@ -20,7 +14,6 @@ from src.utils import (
     render_breakdown_bars,
     render_acoes,
     render_keyword_tags,
-    render_analysis_summary_card,
 )
 
 MAX_FILE_SIZE_MB = 5
@@ -70,101 +63,12 @@ if "payment_state" not in st.session_state:
     st.session_state.payment_state = None
 if "show_payment" not in st.session_state:
     st.session_state.show_payment = False
-if "viewing_history_id" not in st.session_state:
-    st.session_state.viewing_history_id = None
-
 device_id = get_or_create_device_id()
 st.session_state.device_id = device_id
-quota_data = get_quota(device_id)
-remaining = remaining_analyses(device_id)
-
-
-def reset_state():
-    st.session_state.analysis = None
-    st.session_state.analysis_mode = None
-    st.session_state.resume_text = None
-    st.session_state.file_name = None
-    st.session_state.file_size = 0
-    st.session_state.job_description = ""
-    st.session_state.viewing_history_id = None
-
-
-def load_history_analysis(analysis_id: str):
-    data = get_analysis_by_id(analysis_id)
-    if data:
-        st.session_state.analysis = {
-            "overall_score": data.get("overall_score"),
-            "breakdown": data.get("breakdown", {}),
-            "formatting_issues": data.get("formatting_issues", []),
-            "matching_keywords": data.get("matching_keywords", []),
-            "missing_keywords": data.get("missing_keywords", []),
-            "suggestions": data.get("suggestions", []),
-            "proximas_acoes": data.get("proximas_acoes", []),
-            "optimized_resume": data.get("optimized_resume", ""),
-            "cargo_detectado": data.get("cargo_detectado"),
-        }
-        st.session_state.analysis_mode = data.get("mode", "sem_vaga")
-        st.session_state.viewing_history_id = analysis_id
-        st.session_state.file_name = data.get("filename", "historico")
 
 
 with st.sidebar:
     st.title("📄 ResuMax")
-    st.caption("Seu curriculo. Claramente estruturado.")
-
-    quota_total = quota_data.get("analyses_limit", 3)
-    quota_used = quota_data.get("analyses_used", 0)
-
-    st.divider()
-    st.markdown(f"""
-    <div style="
-        background: #1e293b;
-        border: 1px solid #334155;
-        border-radius: 8px;
-        padding: 12px;
-        margin-bottom: 12px;
-    ">
-        <div style="font-size: 12px; color: #94a3b8; margin-bottom: 4px;">Quota gratuita</div>
-        <div style="font-size: 20px; font-weight: 700; color: #e2e8f0;">{remaining} restantes</div>
-        <div style="font-size: 11px; color: #64748b;">{quota_used} de {quota_total} usadas</div>
-    </div>
-    """, unsafe_allow_html=True)
-
-    if remaining <= 0:
-        st.warning("Limite gratuito atingido")
-        if st.button("💳 Comprar mais analises", use_container_width=True):
-            st.session_state.show_payment = True
-
-    col1, col2 = st.columns(2)
-    with col1:
-        if st.button("📋 Historico", use_container_width=True):
-            st.session_state.viewing_history_id = None
-            st.session_state.analysis = None
-    with col2:
-        if st.button("🔄 Nova", use_container_width=True):
-            reset_state()
-
-    st.divider()
-
-    history_items = get_history(device_id, limit=20)
-    if history_items:
-        st.subheader("📋 Analises salvas")
-        st.caption(f"{len(history_items)} registros encontrados")
-        for item in history_items:
-            col_card, col_btn = st.columns([4, 1])
-            with col_card:
-                render_analysis_summary_card(
-                    item["id"],
-                    item["filename"],
-                    item.get("overall_score", 0),
-                    item.get("cargo_detectado", ""),
-                    item.get("mode", "sem_vaga"),
-                    item.get("created_at", ""),
-                )
-            with col_btn:
-                if st.button("📄", key=f"load_{item['id']}", help="Ver relatorio"):
-                    load_history_analysis(item["id"])
-                    st.rerun()
 
     st.divider()
     st.caption("Powered by DeepSeek V4 Pro")
@@ -201,11 +105,6 @@ def handle_file_upload(uploaded_file):
         st.session_state.file_size = 0
 
 
-st.title("📄 Seu curriculo. Claramente estruturado.")
-st.markdown(
-    "Envie um PDF ou DOCX, receba a nota ATS e veja as correcoes "
-    "que mais impactam sua proxima candidatura."
-)
 
 if not st.session_state.analysis:
 
@@ -268,64 +167,49 @@ if not st.session_state.analysis:
     col_btn, col_info = st.columns([1, 3])
 
     with col_btn:
-        quota_ok = has_quota(device_id)
-        btn_label = "🔍 Analisar Curriculo"
-        disabled = not has_file or not quota_ok
-
-        if has_file and not quota_ok:
-            btn_label = "💳 Limite atingido — Comprar mais"
+        disabled = not has_file
 
         if st.button(
-            btn_label,
+            "🔍 Analisar Curriculo",
             type="primary",
             disabled=disabled,
             use_container_width=True,
         ):
-            if not quota_ok:
-                st.session_state.show_payment = True
-                st.rerun()
-            else:
-                mode = "com_vaga" if has_job else "sem_vaga"
-                with st.spinner(
-                    "Analisando curriculo com IA... "
-                    "Isso pode levar alguns segundos."
-                ):
-                    try:
-                        if has_job:
-                            result = cached_analyze_resume(
-                                st.session_state.resume_text,
-                                st.session_state.job_description,
-                            )
-                        else:
-                            result = cached_analyze_resume_only(
-                                st.session_state.resume_text
-                            )
-
-                        st.session_state.analysis = result
-                        st.session_state.analysis_mode = mode
-
-                        increment_quota(device_id)
-                        save_analysis(
-                            device_id,
-                            st.session_state.file_name,
-                            st.session_state.file_size,
-                            result,
+            mode = "com_vaga" if has_job else "sem_vaga"
+            with st.spinner(
+                "Analisando curriculo com IA... "
+                "Isso pode levar alguns segundos."
+            ):
+                try:
+                    if has_job:
+                        result = cached_analyze_resume(
                             st.session_state.resume_text,
                             st.session_state.job_description,
-                            mode,
                         )
-                        st.rerun()
-                    except Exception as e:
-                        st.error(f"Erro na analise: {e}")
+                    else:
+                        result = cached_analyze_resume_only(
+                            st.session_state.resume_text
+                        )
+
+                    st.session_state.analysis = result
+                    st.session_state.analysis_mode = mode
+
+                    save_analysis(
+                        device_id,
+                        st.session_state.file_name,
+                        st.session_state.file_size,
+                        result,
+                        st.session_state.resume_text,
+                        st.session_state.job_description,
+                        mode,
+                    )
+                    st.rerun()
+                except Exception as e:
+                    st.error(f"Erro na analise: {e}")
 
     with col_info:
         if not has_file:
             st.info("📎 Envie um curriculo para comecar")
-        elif not quota_ok:
-            st.warning(
-                "Voce atingiu o limite gratuito de analises. "
-                "Compre mais para continuar."
-            )
 
     st.caption(
         "O arquivo e enviado apenas quando passa pelas regras de formato e tamanho. "
@@ -343,7 +227,6 @@ else:
         st.markdown(f"Cargo detectado: **{cargo}**")
 
     st.markdown(
-        f"**{remaining}** analises restantes  |  "
         f"**{result.get('overall_score', 0)}** de 100"
     )
 
