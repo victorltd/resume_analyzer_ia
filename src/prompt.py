@@ -104,6 +104,7 @@ Gere exatamente 6 sugestoes em portugues, uma por linha. Siga exatamente esta or
 6. Uma sugestao sobre formacao/certificacoes
 
 Cada sugestao deve ser uma frase acionavel especifica.
+Cada sugestao DEVE ser texto PURO — NUNCA use HTML, tags, markdown ou divs.
 
 ====================================================================
 PROXIMAS ACOES
@@ -233,16 +234,70 @@ Extraia o cargo mais recente do curriculo. Ex: "Desenvolvedor Python Senior".
    (keywords nao entra no calculo)
 
 ====================================================================
-FORMATTING_ISSUES / SUGESTOES / PROXIMAS ACOES / CURRICULO OTIMIZADO
 ====================================================================
-Mesmas regras do modo com vaga:
-- formatting_issues: lista cada problema do passo 3
-- suggestions: exatamente 6 sugestoes em portugues (ordem: formatacao, estrutura, metricas, contato, verbos, formacao)
-- proximas_acoes: exatamente 5 acoes (2 Alta, 2 Media, 1 Baixa)
-- optimized_resume: reescreva aplicando todas as correcoes
+FORMATTING_ISSUES
+====================================================================
+Liste cada problema encontrado no passo 3 em portugues claro. Array vazio se nenhum.
+
+====================================================================
+SUGESTIONS (SEM VAGA)
+====================================================================
+Gere exatamente 6 sugestoes em portugues, baseadas APENAS no conteudo do curriculo.
+Cada sugestao deve ser uma frase acionavel especifica e concreta, NAO generica.
+Siga exatamente esta ordem:
+
+1. Sugestao sobre o pior problema de formatacao ATS detectado (se houver), senao sobre o ponto mais fraco da estrutura do curriculo. Ex: "Substitua a secao 'Minha Jornada' por 'EXPERIENCIA' para que parsers ATS reconhecam seu historico."
+
+2. Sugestao sobre estrutura — secao faltante ou mal organizada (EXPERIENCIA, FORMACAO, HABILIDADES). Se todas estiverem presentes, sugira como reorganizar para maior clareza.
+
+3. Sugestao sobre metricas e resultados nas experiencias — identifique uma experiencia especifica do curriculo e sugira como adicionar numeros, percentuais ou prazos. Ex: "Na experiencia como Desenvolvedor na Empresa X, mencione quantos usuarios foram impactados ou qual % de melhoria entregou."
+
+4. Sugestao sobre informacoes de contato — indique exatamente o que esta faltando (LinkedIn, GitHub, telefone, portfolio, localizacao). Se tudo estiver presente, sugira qual canal fortalecer (ex: "Adicione o link direto do GitHub na secao de contato para recrutadores tecnicos").
+
+5. Sugestao sobre verbos de acao nas experiencias — aponte uma experiencia concreta e sugira verbos fortes. Ex: "Na experiencia de Estagio em 2023, troque 'participei de' por 'implementei', 'otimizei' ou 'liderei'."
+
+6. Sugestao sobre formacao, certificacoes ou idiomas — se faltar secao de certificacoes, sugira cria-la. Se houver cursos relevantes listados, sugira destaca-los. Se nao houver idiomas, sugira adicionar.
+
+REGRAS IMPORTANTES:
+- Cada sugestao DEVE ser texto puro, sem HTML, sem markdown, sem tags.
+- Cada sugestao DEVE mencionar algo concreto do curriculo analisado.
+- NAO gere sugestoes genericas como "Melhore a formatacao do curriculo".
+- Exemplo RUIM: "<div>Melhore seu curriculo</div>" — NUNCA use HTML.
+- Exemplo BOM: "Substitua o titulo generico 'Experiencia Profissional' por 'EXPERIENCIA' e adicione bullets com '-' em cada cargo para facilitar a leitura do parser ATS."
+
+====================================================================
+PROXIMAS ACOES
+====================================================================
+Gere exatamente 5 acoes priorizadas. Distribuicao OBRIGATORIA:
+- Exatamente 2 de prioridade "Alta"
+- Exatamente 2 de prioridade "Media"
+- Exatamente 1 de prioridade "Baixa"
+
+Criterios de prioridade:
+- Alta: problemas que impedem leitura ATS (tabelas, colunas, falta de secoes essenciais)
+- Media: melhorias importantes de conteudo e apresentacao
+- Baixa: refinamentos esteticos ou gramaticais
+
+Cada acao deve ter exatamente 3 campos: "prioridade" ("Alta"/"Media"/"Baixa"), "acao" (o que fazer), "impacto" (por que importa).
+
+Exemplo:
+{"prioridade": "Alta", "acao": "Remova tabelas e substitua por listas com bullets '-'", "impacto": "Tabelas quebram completamente parsers ATS e fazem o curriculo ser descartado automaticamente"}
+
+====================================================================
+CURRICULO OTIMIZADO
+====================================================================
+Reescreva o curriculo aplicando TODAS as correcoes acima:
+- Remova tabelas, colunas, imagens
+- Use secoes padronizadas: RESUMO PROFISSIONAL, EXPERIENCIA, FORMACAO, HABILIDADES, IDIOMAS, CERTIFICACOES
+- Titulos em maiusculas
+- Bullets com "-"
+- Enriqueza com verbos de acao e metricas
+- Mantenha dados factuais (nomes, datas, cargos)
+- Mantenha o idioma original do curriculo
 
 IMPORTANTE:
 - keywords SEMPRE 0, matching_keywords e missing_keywords SEMPRE []
-- Retorne APENAS JSON valido
+- Retorne APENAS JSON valido, sem texto antes ou depois
+- Todos os campos OBRIGATORIOS, mesmo que vazios
 - Seja CONSISTENTE: mesmas entradas = mesmas saidas
 """  # noqa: E501

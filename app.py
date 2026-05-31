@@ -1,3 +1,4 @@
+import re
 import streamlit as st
 from src.parser import extract_text
 from src.deepseek_client import analyze_resume, analyze_resume_only
@@ -402,7 +403,8 @@ else:
     if suggestions and not proximas_acoes:
         st.subheader("💡 Sugestoes de Melhoria")
         for i, suggestion in enumerate(suggestions, 1):
-            st.markdown(f"**{i}.** {suggestion}")
+            clean = re.sub(r"<[^>]*>", "", str(suggestion))
+            st.markdown(f"**{i}.** {clean}")
 
     optimized = result.get("optimized_resume", "")
     if optimized:
