@@ -1,5 +1,5 @@
 from src.deepseek_client import call_llm
-from src.gupy_prompt import GUPY_APRESENTESE_PROMPT
+from src.gupy_prompt import GUPY_APRESENTESE_PROMPT, GUPY_OPTIMIZE_PROMPT
 
 
 def build_gupy_resume(fields: dict) -> str:
@@ -179,6 +179,21 @@ def generate_apresente_se(fields: dict, job_description: str) -> str:
     user_message = dados + vaga_info
 
     return call_llm(prompt, user_message, response_format="text")
+
+
+def optimize_gupy_resume(resume_text: str, job_description: str) -> str:
+    user_message = f"""CURRICULO ATUAL:
+---
+{resume_text}
+---"""
+    if job_description.strip():
+        user_message += f"""
+
+DESCRICAO DA VAGA:
+---
+{job_description.strip()}
+---"""
+    return call_llm(GUPY_OPTIMIZE_PROMPT, user_message, response_format="text")
 
 
 def _data_sort(data_str: str) -> str:

@@ -2,7 +2,7 @@ import streamlit as st
 import re
 from src.parser import extract_text as parse_file
 from src.gupy_extractor import extract_fields
-from src.gupy_builder import build_gupy_resume, generate_apresente_se
+from src.gupy_builder import build_gupy_resume, generate_apresente_se, optimize_gupy_resume
 
 st.set_page_config(
     page_title="GUPY - ResuMax",
@@ -22,6 +22,8 @@ if "gupy_resume_text" not in st.session_state:
     st.session_state.gupy_resume_text = ""
 if "gupy_apresente_se" not in st.session_state:
     st.session_state.gupy_apresente_se = ""
+if "gupy_optimized_text" not in st.session_state:
+    st.session_state.gupy_optimized_text = ""
 if "gupy_job_description" not in st.session_state:
     st.session_state.gupy_job_description = ""
 
@@ -320,78 +322,58 @@ with col_certs:
 
 st.divider()
 
+def _read_form_fields(nome, email, telefone, linkedin, github, cidade, estado,
+                      cargo_atual, experiencias_text, formacao_text,
+                      habilidades_text, idiomas_text, certificacoes_text):
+    return {
+        "nome_completo": nome,
+        "email": email,
+        "telefone": telefone,
+        "linkedin": linkedin,
+        "github": github,
+        "cidade": cidade,
+        "estado": estado,
+        "cargo_atual": cargo_atual,
+        "experiencias": _parse_experiencias(experiencias_text),
+        "formacao": _parse_formacao(formacao_text),
+        "habilidades": [h.strip() for h in habilidades_text.split("\n") if h.strip()],
+        "idiomas": [i.strip() for i in idiomas_text.split("\n") if i.strip()],
+        "certificacoes": [c.strip() for c in certificacoes_text.split("\n") if c.strip()],
+    }
+
+
 st.subheader("4. Gerar")
 
 has_job = bool(st.session_state.gupy_job_description.strip())
 
-col_btn1, col_btn2 = st.columns(2)
+col_btn1, col_btn2, col_btn3 = st.columns(3)
 
 with col_btn1:
     if st.button("📄 Gerar Currículo GUPY", type="primary", use_container_width=True):
-        experiencias = _parse_experiencias(experiencias_text)
-        formacao = _parse_formacao(formacao_text)
-        habilidades = [
-            h.strip() for h in habilidades_text.split("\n") if h.strip()
-        ]
-        idiomas = [i.strip() for i in idiomas_text.split("\n") if i.strip()]
-        certificacoes = [
-            c.strip() for c in certificacoes_text.split("\n") if c.strip()
-        ]
-
-        built_fields = {
-            "nome_completo": nome,
-            "email": email,
-            "telefone": telefone,
-            "linkedin": linkedin,
-            "github": github,
-            "cidade": cidade,
-            "estado": estado,
-            "cargo_atual": cargo_atual,
-            "experiencias": experiencias,
-            "formacao": formacao,
-            "habilidades": habilidades,
-            "idiomas": idiomas,
-            "certificacoes": certificacoes,
-        }
+        built_fields = _read_form_fields(
+            nome, email, telefone, linkedin, github, cidade, estado,
+            cargo_atual, experiencias_text, formacao_text,
+            habilidades_text, idiomas_text, certificacoes_text,
+        )
         st.session_state.gupy_fields = built_fields
         st.session_state.gupy_resume_text = build_gupy_resume(built_fields)
+        st.session_state.gupy_optimized_text = ""
         st.session_state.gupy_apresente_se = ""
         st.rerun()
 
 with col_btn2:
     if st.button(
-        "📝 Gerar Apresente-se GUPY",
+        "📝 Gerar Apresente-se",
         type="secondary",
         use_container_width=True,
         disabled=not has_job,
     ):
-        experiencias = _parse_experiencias(experiencias_text)
-        formacao = _parse_formacao(formacao_text)
-        habilidades = [
-            h.strip() for h in habilidades_text.split("\n") if h.strip()
-        ]
-        idiomas = [i.strip() for i in idiomas_text.split("\n") if i.strip()]
-        certificacoes = [
-            c.strip() for c in certificacoes_text.split("\n") if c.strip()
-        ]
-
-        built_fields = {
-            "nome_completo": nome,
-            "email": email,
-            "telefone": telefone,
-            "linkedin": linkedin,
-            "github": github,
-            "cidade": cidade,
-            "estado": estado,
-            "cargo_atual": cargo_atual,
-            "experiencias": experiencias,
-            "formacao": formacao,
-            "habilidades": habilidades,
-            "idiomas": idiomas,
-            "certificacoes": certificacoes,
-        }
+        built_fields = _read_form_fields(
+            nome, email, telefone, linkedin, github, cidade, estado,
+            cargo_atual, experiencias_text, formacao_text,
+            habilidades_text, idiomas_text, certificacoes_text,
+        )
         st.session_state.gupy_fields = built_fields
-
         with st.spinner("Gerando Apresente-se..."):
             try:
                 apresente = generate_apresente_se(
@@ -401,6 +383,25 @@ with col_btn2:
                 st.rerun()
             except Exception as e:
                 st.error(f"Erro ao gerar Apresente-se: {e}")
+
+with col_btn3:
+    has_resume = bool(st.session_state.gupy_resume_text.strip())
+    if st.button(
+        "🚀 Otimizar com IA",
+        type="secondary",
+        use_container_width=True,
+        disabled=not has_resume,
+    ):
+        with st.spinner("Otimizando currículo com IA..."):
+            try:
+                optimized = optimize_gupy_resume(
+                    st.session_state.gupy_resume_text,
+                    st.session_state.gupy_job_description,
+                )
+                st.session_state.gupy_optimized_text = optimized
+                st.rerun()
+            except Exception as e:
+                st.error(f"Erro ao otimizar: {e}")
 
 if st.session_state.gupy_resume_text:
     st.divider()
@@ -412,10 +413,31 @@ if st.session_state.gupy_resume_text:
         key="gupy_resultado",
         label_visibility="collapsed",
     )
+    col_dl1, col_dl2 = st.columns(2)
+    with col_dl1:
+        st.download_button(
+            label="📥 Baixar currículo (TXT)",
+            data=st.session_state.gupy_resume_text,
+            file_name="curriculo_gupy.txt",
+            mime="text/plain",
+            use_container_width=True,
+        )
+
+if st.session_state.gupy_optimized_text:
+    st.divider()
+    st.subheader("🚀 Currículo Otimizado com IA")
+    st.caption("Descrições reescritas, verbos de ação, keywords da vaga incorporadas.")
+    st.text_area(
+        "Otimizado",
+        value=st.session_state.gupy_optimized_text,
+        height=400,
+        key="gupy_optimizado",
+        label_visibility="collapsed",
+    )
     st.download_button(
-        label="📥 Baixar currículo (TXT)",
-        data=st.session_state.gupy_resume_text,
-        file_name="curriculo_gupy.txt",
+        label="📥 Baixar currículo otimizado (TXT)",
+        data=st.session_state.gupy_optimized_text,
+        file_name="curriculo_gupy_otimizado.txt",
         mime="text/plain",
     )
 
