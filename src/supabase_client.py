@@ -1,13 +1,10 @@
-import os
 import uuid
 from supabase import create_client
-from dotenv import load_dotenv
+from src.secrets import get_secret
 
-load_dotenv()
-
-SUPABASE_URL = os.getenv("SUPABASE_URL")
-SUPABASE_ANON_KEY = os.getenv("SUPABASE_ANON_KEY")
-FREE_QUOTA_LIMIT = int(os.getenv("FREE_QUOTA_LIMIT", 3))
+SUPABASE_URL = get_secret("SUPABASE_URL")
+SUPABASE_ANON_KEY = get_secret("SUPABASE_ANON_KEY")
+FREE_QUOTA_LIMIT = int(get_secret("FREE_QUOTA_LIMIT", "3"))
 
 _client = None
 

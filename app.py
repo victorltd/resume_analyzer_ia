@@ -1,5 +1,6 @@
 import re
 import streamlit as st
+from src.secrets import sanitize_error
 from src.parser import extract_text
 from src.deepseek_client import analyze_resume, analyze_resume_only
 from src.supabase_client import (
@@ -87,8 +88,10 @@ def handle_file_upload(uploaded_file):
 
     if len(file_bytes) > MAX_FILE_SIZE_BYTES:
         st.error(
-            f"Arquivo excede o limite de {MAX_FILE_SIZE_MB} MB. "
-            f"Tamanho: {len(file_bytes) / (1024*1024):.1f} MB"
+            sanitize_error(
+                f"Arquivo excede o limite de {MAX_FILE_SIZE_MB} MB. "
+                f"Tamanho: {len(file_bytes) / (1024*1024):.1f} MB"
+            )
         )
         st.session_state.resume_text = None
         st.session_state.file_name = None
@@ -101,7 +104,7 @@ def handle_file_upload(uploaded_file):
         st.session_state.file_name = uploaded_file.name
         st.session_state.file_size = len(file_bytes)
     except Exception as e:
-        st.error(f"Erro ao processar arquivo: {e}")
+        st.error(sanitize_error(f"Erro ao processar arquivo: {e}"))
         st.session_state.resume_text = None
         st.session_state.file_name = None
         st.session_state.file_size = 0
@@ -207,7 +210,7 @@ if not st.session_state.analysis:
                     )
                     st.rerun()
                 except Exception as e:
-                    st.error(f"Erro na analise: {e}")
+                    st.error(sanitize_error(f"Erro na analise: {e}"))
 
     with col_info:
         if not has_file:
@@ -374,7 +377,7 @@ if st.session_state.show_payment:
                         if payment_result
                         else "Erro ao conectar"
                     )
-                    st.error(f"Erro ao gerar pagamento: {error}")
+                    st.error(sanitize_error(f"Erro ao gerar pagamento: {error}"))
 
         if st.button("Cancelar", use_container_width=True):
             st.session_state.show_payment = False

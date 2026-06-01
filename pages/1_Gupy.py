@@ -1,5 +1,6 @@
 import streamlit as st
 import re
+from src.secrets import sanitize_error
 from src.parser import extract_text as parse_file
 from src.gupy_extractor import extract_fields
 from src.gupy_builder import build_gupy_resume, generate_apresente_se, optimize_gupy_resume
@@ -195,8 +196,10 @@ with col_up:
         file_bytes = uploaded_file.read()
         if len(file_bytes) > MAX_FILE_SIZE_BYTES:
             st.error(
-                f"Arquivo excede {MAX_FILE_SIZE_MB} MB. "
-                f"Tamanho: {len(file_bytes) / (1024*1024):.1f} MB"
+                sanitize_error(
+                    f"Arquivo excede {MAX_FILE_SIZE_MB} MB. "
+                    f"Tamanho: {len(file_bytes) / (1024*1024):.1f} MB"
+                )
             )
         else:
             try:
@@ -219,9 +222,9 @@ with col_up:
                             _sync_widget_keys(fields)
                             st.rerun()
                         except Exception as e:
-                            st.error(f"Erro na extração: {e}")
+                            st.error(sanitize_error(f"Erro na extração: {e}"))
             except Exception as e:
-                st.error(f"Erro ao processar arquivo: {e}")
+                st.error(sanitize_error(f"Erro ao processar arquivo: {e}"))
 
 with col_vaga:
     job_description = st.text_area(
@@ -409,7 +412,7 @@ with col_btn2:
                 st.session_state.gupy_apresente_se = apresente
                 st.rerun()
             except Exception as e:
-                st.error(f"Erro ao gerar Apresente-se: {e}")
+                st.error(sanitize_error(f"Erro ao gerar Apresente-se: {e}"))
 
 with col_btn3:
     has_resume = bool(st.session_state.gupy_resume_text.strip())
@@ -428,7 +431,7 @@ with col_btn3:
                 st.session_state.gupy_optimized_text = optimized
                 st.rerun()
             except Exception as e:
-                st.error(f"Erro ao otimizar: {e}")
+                st.error(sanitize_error(f"Erro ao otimizar: {e}"))
 
 if st.session_state.gupy_resume_text:
     st.divider()

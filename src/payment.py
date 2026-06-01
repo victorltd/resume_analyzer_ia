@@ -1,12 +1,9 @@
-import os
 import json
 import uuid
 import requests
-from dotenv import load_dotenv
+from src.secrets import get_secret
 
-load_dotenv()
-
-MERCADOPAGO_ACCESS_TOKEN = os.getenv("MERCADOPAGO_ACCESS_TOKEN", "")
+MERCADOPAGO_ACCESS_TOKEN = get_secret("MERCADOPAGO_ACCESS_TOKEN", "")
 MERCADOPAGO_API = "https://api.mercadopago.com"
 
 

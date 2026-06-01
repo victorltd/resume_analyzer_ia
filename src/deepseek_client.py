@@ -1,17 +1,14 @@
 import json
-import os
 from openai import OpenAI
-from dotenv import load_dotenv
+from src.secrets import get_secret
 from src.prompt import SYSTEM_PROMPT, SYSTEM_PROMPT_CV_ONLY
-
-load_dotenv()
 
 ANALYSIS_SEED = 42
 
 
 def _get_client() -> OpenAI:
     return OpenAI(
-        api_key=os.getenv("DEEPSEEK_API_KEY"),
+        api_key=get_secret("DEEPSEEK_API_KEY"),
         base_url="https://api.deepseek.com",
         timeout=180.0,
         max_retries=1,
