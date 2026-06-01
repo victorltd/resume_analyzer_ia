@@ -32,6 +32,32 @@ def _fields_to_form(fields: dict):
     st.session_state.gupy_fields = fields
 
 
+def _sync_widget_keys(fields: dict):
+    st.session_state.gupy_nome = fields.get("nome_completo", "")
+    st.session_state.gupy_email = fields.get("email", "")
+    st.session_state.gupy_telefone = fields.get("telefone", "")
+    st.session_state.gupy_linkedin = fields.get("linkedin", "")
+    st.session_state.gupy_github = fields.get("github", "")
+    st.session_state.gupy_cidade = fields.get("cidade", "")
+    st.session_state.gupy_estado = fields.get("estado", "")
+    st.session_state.gupy_cargo_atual = fields.get("cargo_atual", "")
+    st.session_state.gupy_experiencias_text = _experiencias_to_text(
+        fields.get("experiencias", [])
+    )
+    st.session_state.gupy_formacao_text = _formacao_to_text(
+        fields.get("formacao", [])
+    )
+    st.session_state.gupy_habilidades = "\n".join(
+        fields.get("habilidades", [])
+    )
+    st.session_state.gupy_idiomas = "\n".join(
+        fields.get("idiomas", [])
+    )
+    st.session_state.gupy_certificacoes = "\n".join(
+        fields.get("certificacoes", [])
+    )
+
+
 def _parse_experiencias(texto: str) -> list:
     if not texto.strip():
         return []
@@ -190,6 +216,7 @@ with col_up:
                         try:
                             fields = extract_fields(resume_text)
                             st.session_state.gupy_fields = fields
+                            _sync_widget_keys(fields)
                             st.rerun()
                         except Exception as e:
                             st.error(f"Erro na extração: {e}")
